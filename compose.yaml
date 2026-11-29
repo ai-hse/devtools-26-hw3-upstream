@@ -5,7 +5,29 @@ services:
       HOST: 0.0.0.0
       PORT: "8080"
       DATA_DIR: /data
-      INSTANCE_NAME: csv-reports
+      INSTANCE_NAME: second
       STARTUP_DELAY_SECONDS: "0"
+    volumes:
+      - reports:/data
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 256M
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 15s
+
+  gateway:
+    build: ./gateway
     ports:
-      - "127.0.0.1:${WEB_PORT:-18090}:8080"
+      - "127.0.0.1:${WEB_PORT:-18090}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  reports:
