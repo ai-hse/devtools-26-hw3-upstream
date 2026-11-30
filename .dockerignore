@@ -1,0 +1,9 @@
+.git
+.venv
+.env
+work/
+*.log
+*.tar.gz
+__pycache__/
+*.pyc
+sollution.md
